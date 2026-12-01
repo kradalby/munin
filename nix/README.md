@@ -67,8 +67,12 @@ Two fixes, both in `sdk.nix`:
    checking the libc. x86_64-musl matches; aarch64-musl does not. musl has no
    `sys/cdefs.h`, so libdispatch's `__has_include` found glibc's.
 
-Fix 2 can go once nixpkgs' `isWrappedCompilerTarget` compares the environment
-too.
+Fix 2 covers one header; the rest of glibc's `include/` still leaks into
+x86_64-musl only. Known effects: swift-system's io_uring support differs
+between the two binaries (munin does not use it), and `import CoreFoundation`
+fails on x86_64 through `execinfo.h`. An x86_64-only static build failure that
+names a glibc header is this. Both go once nixpkgs' `isWrappedCompilerTarget`
+compares the environment too.
 
 ## Bumping Swift
 
@@ -104,8 +108,13 @@ a byte diff against `example/content` **on the commit that bumped
 nix run .#regen-example-content
 ```
 
-The gallery derivation pins source mtimes itself, so the result is the same on
-every machine.
+x86_64-linux only. The gallery derivation pins source mtimes itself, so the
+result is the same on every machine.
+
+`.#example-content` is that baseline, not a servable gallery: it holds
+`content/` alone, and its `*_original` files are relative links that resolve
+only with `album/` beside it, as in `example/`. The derivation fails if any of
+them would not.
 
 ## Things that look removable and are not
 
