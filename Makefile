@@ -2,7 +2,11 @@
 # ones the flake builds with, on Linux and macOS alike.
 #
 # `build` and `test` are the fast dev loop and stay dynamic; `static` is what
-# ships (see nix/README.md). `check` is everything CI runs.
+# ships (see nix/README.md). `check` runs this host's flake checks.
+#
+# --build-system native: Swift 6.4's default backend crashed planning on CI
+# and fails codesigning a resource bundle on macOS. Same flag as the flake.
+SWIFT_BUILD_SYSTEM := --build-system native
 
 .PHONY: install publish build build-release static check regen-example \
         test upgrade clean reinstall lint fmt run reset-lsp
@@ -14,13 +18,13 @@ publish: build-release
 	scp ./.build/release/munin root@storage.terra.fap.no:/storage/nfs/k8s/builds/munin/.
 
 build:
-	swift build -c debug
+	swift build $(SWIFT_BUILD_SYSTEM) -c debug
 
 build-release:
-	swift build --configuration release
+	swift build $(SWIFT_BUILD_SYSTEM) --configuration release
 
 test:
-	swift test
+	swift test $(SWIFT_BUILD_SYSTEM)
 
 # One file per arch that needs no dynamic loader and no shared libraries.
 static:
