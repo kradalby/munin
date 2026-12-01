@@ -4,7 +4,7 @@ name: Swift CI
 # ships no test framework, so this is the only unit-test coverage there is.
 #
 # Both jobs run the flake's checks: the Swift toolchain and every C library
-# come from flake.lock, the same ones a developer gets from `nix develop`.
+# come from the tack pins, the same ones a developer gets from `nix develop`.
 
 on:
   push:

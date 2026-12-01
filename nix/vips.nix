@@ -8,7 +8,7 @@
 # platforms do not define. Same for poppler -> nss via propagatedBuildInputs.
 #
 # This shadows a nixpkgs package and will drift. checks.smoke-amd64 is the
-# early signal, on the commit that bumps flake.lock.
+# early signal, on the commit that bumps nixpkgs.
 {
   pkgs,
   arch ? "x86_64",
