@@ -110,7 +110,9 @@ Two things differ from a distro-libvips build, both deliberate:
 
 ### Build from source
 
-With nix (x86_64/aarch64 Linux, Apple Silicon macOS) — the flake pins Swift and every C library:
+With nix (x86_64 Linux, Apple Silicon macOS; aarch64 Linux works but builds
+Swift from source, since cache.nixos.org has no build of it) — the flake pins
+Swift and every C library:
 
 ```bash
 git clone https://github.com/kradalby/munin
@@ -118,7 +120,8 @@ cd munin
 nix build            # x86_64-linux: the static binary; elsewhere: dynamic
 ```
 
-Without nix: Swift 6.4 from [swift.org](https://www.swift.org/install/), plus
+Without nix (not covered by CI): Swift 6.4 from
+[swift.org](https://www.swift.org/install/), plus
 
 ```bash
 sudo apt install libvips-dev libexif-dev libiptcdata0-dev pkg-config   # Ubuntu / Debian
