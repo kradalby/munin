@@ -7,13 +7,14 @@
 {
   pkgs,
   src,
+  # nix/sdk.nix, built from the tack pin.
+  sdk,
   swiftpmDeps,
   arch ? "x86_64",
   config ? "release",
 }: let
   inherit (pkgs) lib;
 
-  sdk = import ./sdk.nix {inherit pkgs;};
   vips = import ./vips.nix {inherit pkgs arch;};
 
   triple = "${arch}-swift-linux-musl";
