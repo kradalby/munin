@@ -110,9 +110,9 @@ Two things differ from a distro-libvips build, both deliberate:
 
 ### Build from source
 
-With nix (x86_64 Linux, Apple Silicon macOS; aarch64 Linux works but builds
-Swift from source, since cache.nixos.org has no build of it) — the flake pins
-Swift and every C library:
+With nix — the flake pins Swift and every C library. x86_64 Linux and Apple
+Silicon macOS are tested; aarch64 Linux evaluates but is untested, and builds
+Swift from source (cache.nixos.org has no build of it):
 
 ```bash
 git clone https://github.com/kradalby/munin
@@ -152,7 +152,7 @@ drifts.
 ## Development
 
 ```bash
-nix develop          # swift, swiftpm, swift-format, swiftlint, C libraries
+nix develop          # swift, swiftpm, swiftlint, C libraries; swift-format on Linux
 make build           # debug build
 make test            # run test suite
 make run             # build + run the binary
@@ -168,7 +168,9 @@ package, so they carry an rpath to their C libraries.
 
 Follow [SwiftLint](https://github.com/realm/SwiftLint) and
 [swift-format](https://github.com/swiftlang/swift-format) defaults. Both
-tools are available in the nix devShell; `make fmt` runs both.
+tools are in the nix devShell, except swift-format on macOS (nixpkgs has no
+cached Darwin build): install it there yourself, e.g. `brew install swift-format`.
+`make fmt` runs both.
 
 ### Architecture notes
 
