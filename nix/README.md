@@ -7,7 +7,7 @@ nix build                          # x86_64-linux: static amd64; elsewhere: dyna
 nix build .#munin-static-arm64
 nix build .#munin-dynamic
 nix flake check                    # x86_64-linux: static x2, smoke x2, unit, lint; else unit
-nix develop                        # swift, swiftpm, swift-format, swiftlint, C libs
+nix develop                        # swift, swiftpm, swiftlint, C libs; swift-format on Linux
 ```
 
 The static build needs no dynamic loader and no shared libraries: the kernel

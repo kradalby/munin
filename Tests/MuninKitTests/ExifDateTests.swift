@@ -24,7 +24,8 @@ private let zoneinfoHasTokyo: Bool = {
   guard let dir = candidates.first(where: { !$0.isEmpty && isDirectory($0) }) else {
     return false
   }
-  return fm.isReadableFile(atPath: dir + "/Asia/Tokyo")
+  let tokyo = dir + "/Asia/Tokyo"
+  return fm.isReadableFile(atPath: tokyo) && !isDirectory(tokyo)
 }()
 
 /// EXIF `Date and Time (Original)` is a bare wall-clock string with no UTC
