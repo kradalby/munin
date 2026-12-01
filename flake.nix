@@ -41,10 +41,10 @@
         fileset = lib.fileset.unions paths;
       };
 
-    swiftPaths = [./Sources ./Tests ./assets ./Package.swift ./Package.resolved];
+    swiftPaths = [./Sources ./Tests ./Package.swift ./Package.resolved];
     src = only ./. swiftPaths;
     testSrc = only ./. (swiftPaths ++ [./example]);
-    lintSrc = only ./. [./Sources ./Tests ./Package.swift ./.swiftlint.yml];
+    lintSrc = only ./. [./Sources ./.swiftlint.yml]; # .swiftlint.yml includes Sources only
     exampleSrc = only ./example [./example/album ./example/munin.json ./example/people.json];
 
     # A fixed-output fetch; nixpkgs' swiftpm unpack hook lays it out as an
@@ -72,7 +72,9 @@
       };
 
     emulatorFor = arch:
-      lib.optionalString (arch != "x86_64") "${buildPkgs.qemu-user}/bin/qemu-${arch}";
+      if arch == "x86_64"
+      then null
+      else "${buildPkgs.qemu-user}/bin/qemu-${arch}";
 
     galleryFor = arch: name: gallery:
       import ./nix/gallery.nix {
@@ -99,14 +101,19 @@
       } ''
         # --no-dereference: the *_original files are relative links into album/,
         # which neither tree here contains.
-        diff -r --no-dereference ${./example/content} ${galleryFor arch "example" exampleSrc}
+        diff -r --no-dereference ${./example/content} ${galleryFor arch "example" exampleSrc} || {
+          echo "FAIL: output differs from example/content." >&2
+          echo "      If the change is intended: nix run .#regen-example-content" >&2
+          exit 1
+        }
 
         magic() { od -An -v -tx1 -N "''${2:-4}" -j "''${3:-0}" "$1" | tr -d ' \n'; }
+        fail() { echo "FAIL: $1 thumbnail is not a $1 file" >&2; exit 1; }
         fmt=${formats}/formats/Formats
-        [ "$(magic $fmt/png_sample_100.png)" = 89504e47 ]
-        [ "$(magic $fmt/webp_sample_100.webp)" = 52494646 ]
-        [ "$(magic $fmt/webp_sample_100.webp 4 8)" = 57454250 ]
-        case "$(magic $fmt/tiff_sample_100.tif)" in 49492a00|4d4d002a) ;; *) exit 1 ;; esac
+        [ "$(magic $fmt/png_sample_100.png)" = 89504e47 ] || fail PNG
+        [ "$(magic $fmt/webp_sample_100.webp)" = 52494646 ] || fail WebP
+        [ "$(magic $fmt/webp_sample_100.webp 4 8)" = 57454250 ] || fail WebP
+        case "$(magic $fmt/tiff_sample_100.tif)" in 49492a00|4d4d002a) ;; *) fail TIFF ;; esac
 
         touch $out
       '';
@@ -142,11 +149,18 @@
         # project's example/content just as readily.
         [ -f Package.swift ] && [ -d Sources/MuninKit ] && [ -d example/album ] ||
           { echo "run from the root of a munin checkout" >&2; exit 1; }
-        # Stage first, so a failed copy leaves the old baseline in place.
-        rm -rf example/content.new
-        cp -r --no-preserve=mode ${self.packages.${buildSystem}.example-content} example/content.new
-        rm -rf example/content
-        mv example/content.new example/content
+        # Stage in a private directory, then swap atomically: a failed copy
+        # or an interruption never leaves example/content missing or half
+        # written, and no existing path is deleted to make room.
+        export PATH=${buildPkgs.coreutils}/bin:$PATH
+        stage=$(mktemp -d example/.content-regen.XXXXXX)
+        trap 'rm -rf "$stage"' EXIT
+        cp -r --no-preserve=mode ${self.packages.${buildSystem}.example-content} "$stage/content"
+        if [ -e example/content ]; then
+          mv -T --exchange --no-copy "$stage/content" example/content
+        else
+          mv -T --no-copy "$stage/content" example/content
+        fi
         echo "review with: git status --short example/content"
       '');
     };
@@ -188,7 +202,11 @@
       # the package links -- with an rpath, so the binary runs.
       default = (pkgs.mkShell.override {inherit (pkgs.swiftPackages) stdenv;}) {
         inputsFrom = [(dynamicFor pkgs)];
-        packages = [pkgs.swiftlint pkgs.swiftPackages.swift-format];
+        # swift-format only on Linux: cache.nixos.org has no Darwin build, and
+        # building it there needs Xcode's dsymutil.
+        packages =
+          [pkgs.swiftlint]
+          ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.swiftPackages.swift-format;
         # nixpkgs' Foundation reads TZDIR and /etc/zoneinfo; see ExifDateTests.
         MUNIN_FOUNDATION_READS_TZDIR = "1";
       };

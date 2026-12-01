@@ -56,6 +56,12 @@ in
       # them and aarch64 does not. musl has no sys/cdefs.h, which libdispatch
       # probes with __has_include and then finds glibc's. Empty is what
       # musl's absence means.
+      #
+      # This patches one header. Every other glibc header musl lacks still
+      # leaks into x86_64 only: swift-system's io_uring probe differs between
+      # the arches, and `import CoreFoundation` (via execinfo.h) does not
+      # compile for x86_64. Nothing imports it today. The real fix is in
+      # nixpkgs; see nix/README.md.
       for a in x86_64 aarch64; do
         : > $musl/musl-1.2.5.sdk/$a/usr/include/sys/cdefs.h
       done
