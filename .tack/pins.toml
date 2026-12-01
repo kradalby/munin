@@ -1,0 +1,18 @@
+[tack]
+type = "flake"
+recomposable = true
+
+[shorturls]
+gh = "github:{path}"
+
+[inputs.nixpkgs]
+url = "gh:NixOS/nixpkgs/nixpkgs-unstable"
+
+# Must be the Swift version nixpkgs ships, not the newest release: its
+# modules are built by that exact compiler (nix/sdk.nix asserts it). No tag
+# template for that reason; bump the version in the url to match
+# `swift.version`, then `tack update --accept swift-static-sdk`.
+[inputs.swift-static-sdk]
+url = "https://download.swift.org/swift-6.4.0-release/static-sdk/swift-6.4.0-RELEASE/swift-6.4.0-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz"
+type = "fixed"
+unpack = "tarball"

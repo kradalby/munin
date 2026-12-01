@@ -1,0 +1,21 @@
+{
+  "$declared": {
+    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
+    "swift-static-sdk": "https://download.swift.org/swift-6.4.0-release/static-sdk/swift-6.4.0-RELEASE/swift-6.4.0-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz"
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
+    "narHash": "sha256-oa2P5WZer1A4wuhatl92JyHHEjrrOdIyuvTuI5LUi9Q=",
+    "lastModified": 1795371335,
+    "public": true
+  },
+  "swift-static-sdk": {
+    "type": "fixed",
+    "url": "https://download.swift.org/swift-6.4.0-release/static-sdk/swift-6.4.0-RELEASE/swift-6.4.0-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz",
+    "sha256": "sha256-R9L9ie6/35601Ta2cQQUKX91XBeSbN68R0LAiYK0Cp4=",
+    "unpack": "tarball"
+  }
+}
