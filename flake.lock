@@ -1,22 +1,23 @@
 {
   "nodes": {
-    "nixpkgs": {
+    "empty": {
+      "flake": false,
       "locked": {
-        "lastModified": 1795371335,
-        "narHash": "sha256-3Xq+XlDu5l+UJ0cc+Jigs84+tz7Qu92NgXVHgJwC52M=",
-        "rev": "619c39f6eac5d1ed6b8f073a9414baf7034b2356",
-        "type": "tarball",
-        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1126808.619c39f6eac5/nixexprs.tar.zst"
+        "narHash": "sha256-d6xi4mKdjkX2JFicDIv5niSzpyI0m/Hnm8GGAIU04kY=",
+        "type": "file",
+        "url": "file:///dev/null"
       },
       "original": {
-        "id": "nixpkgs",
-        "ref": "nixpkgs-unstable",
-        "type": "indirect"
+        "type": "file",
+        "url": "file:///dev/null"
       }
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "empty": "empty",
+        "nixpkgs": [
+          "empty"
+        ]
       }
     }
   },

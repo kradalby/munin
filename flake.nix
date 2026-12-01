@@ -1,5 +1,5 @@
 {
-  # One Swift, nixpkgs', pinned by flake.lock, on every system.
+  # One Swift, nixpkgs', pinned by tack (.tack/pins.toml), on every system.
   #
   #   default (x86_64-linux)    static musl binary, needs nothing installed
   #   munin-static-{amd64,arm64} same, both crossed from x86_64-linux
@@ -7,15 +7,23 @@
   #
   # See nix/README.md.
 
+  # Pins live in .tack/pins.toml; `tack update` moves them. nixpkgs is a
+  # placeholder so a consuming flake can still override it:
+  #   inputs.munin.inputs.nixpkgs.follows = "nixpkgs";
   inputs = {
-    nixpkgs.url = "nixpkgs/nixpkgs-unstable";
+    empty = {
+      url = "file:///dev/null";
+      flake = false;
+    };
+    nixpkgs.follows = "empty";
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    ...
-  }: let
+  outputs = {self, ...} @ args: let
+    inputs = (import ./.tack) {
+      overrides = args.tackOverrides or {};
+      flakeInputs = args;
+    };
+    inherit (inputs) nixpkgs;
     inherit (nixpkgs) lib;
 
     # Not flake-utils' defaultSystems: those include x86_64-darwin, which
@@ -64,10 +72,16 @@
         swiftpmDeps = swiftpmDepsFor pkgs;
       };
 
+    sdk = import ./nix/sdk.nix {
+      pkgs = buildPkgs;
+      src = inputs.swift-static-sdk;
+      inherit (inputs._meta.swift-static-sdk) url;
+    };
+
     staticFor = arch:
       import ./nix/munin-static.nix {
         pkgs = buildPkgs;
-        inherit src arch;
+        inherit src arch sdk;
         swiftpmDeps = swiftpmDepsFor buildPkgs;
       };
 
@@ -86,7 +100,7 @@
       };
 
     # Every generated file byte-identical to the committed baseline, so a
-    # libvips or encoder change shows up on the commit that bumps flake.lock.
+    # libvips or encoder change shows up on the commit that bumps nixpkgs.
     # Both triples diff the same tree: they agree byte for byte.
     #
     # Then PNG, WebP and TIFF from other people's encoders (see
@@ -138,7 +152,7 @@
         example-content = galleryFor "x86_64" "example" exampleSrc;
 
         # Separate attr so a bad download.swift.org fetch fails in seconds.
-        swift-static-sdk = import ./nix/sdk.nix {pkgs = buildPkgs;};
+        swift-static-sdk = sdk;
       });
 
     apps.${buildSystem}.regen-example-content = {
