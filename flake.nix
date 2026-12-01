@@ -47,11 +47,14 @@
     lintSrc = only ./. [./Sources ./Tests ./Package.swift ./.swiftlint.yml];
     exampleSrc = only ./example [./example/album ./example/munin.json ./example/people.json];
 
-    # A fixed-output fetch keyed on Package.resolved; nixpkgs' swiftpm unpack
-    # hook lays it out as an already-resolved workspace.
+    # A fixed-output fetch; nixpkgs' swiftpm unpack hook lays it out as an
+    # already-resolved workspace. The name carries Package.resolved's digest:
+    # with a fixed name, a pin change under a stale hash silently reuses the
+    # old store path instead of failing on the hash.
     swiftpmDepsFor = pkgs:
       pkgs.swiftPackages.fetchSwiftPMDeps {
         inherit src;
+        name = "munin-swiftpm-deps-${builtins.substring 0 12 (builtins.hashFile "sha256" ./Package.resolved)}";
         hash = "sha256-/Nx9n5DvFMzFzBqkESEu6hsGv4HmdIFTRWKbRzViH8Q=";
       };
 
@@ -120,6 +123,8 @@
         munin-static-amd64 = staticFor "x86_64";
         munin-static-arm64 = staticFor "aarch64";
         default = munin-static-amd64;
+        # Documented for downstream flakes before default existed; keep it.
+        munin = munin-static-amd64;
 
         # What example/content should be; `nix run .#regen-example-content`
         # writes it there.
@@ -133,9 +138,15 @@
       type = "app";
       program = toString (buildPkgs.writeShellScript "regen-example-content" ''
         set -euo pipefail
-        [ -f Package.swift ] || { echo "run from the repository root" >&2; exit 1; }
+        # Munin's own root only: this rm -rf would take any other
+        # project's example/content just as readily.
+        [ -f Package.swift ] && [ -d Sources/MuninKit ] && [ -d example/album ] ||
+          { echo "run from the root of a munin checkout" >&2; exit 1; }
+        # Stage first, so a failed copy leaves the old baseline in place.
+        rm -rf example/content.new
+        cp -r --no-preserve=mode ${self.packages.${buildSystem}.example-content} example/content.new
         rm -rf example/content
-        cp -r --no-preserve=mode ${self.packages.${buildSystem}.example-content} example/content
+        mv example/content.new example/content
         echo "review with: git status --short example/content"
       '');
     };
@@ -178,6 +189,8 @@
       default = (pkgs.mkShell.override {inherit (pkgs.swiftPackages) stdenv;}) {
         inputsFrom = [(dynamicFor pkgs)];
         packages = [pkgs.swiftlint pkgs.swiftPackages.swift-format];
+        # nixpkgs' Foundation reads TZDIR and /etc/zoneinfo; see ExifDateTests.
+        MUNIN_FOUNDATION_READS_TZDIR = "1";
       };
     });
   };

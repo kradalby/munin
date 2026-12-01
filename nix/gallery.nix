@@ -24,5 +24,15 @@ pkgs.runCommand "munin-gallery-${name}" {} ''
 
   (cd work && env -i ${pkgs.lib.optionalString (emulator != null) emulator} ${munin}/bin/munin)
 
+  # The *_original files are relative links into the source tree. Only here,
+  # with it beside content/, can a wrong link depth be seen: $out keeps
+  # content/ alone, and the smoke diff compares link text.
+  dangling=$(find work/content -xtype l)
+  if [ -n "$dangling" ]; then
+    echo "FAIL: links that do not resolve:" >&2
+    echo "$dangling" >&2
+    exit 1
+  fi
+
   mv work/content $out
 ''

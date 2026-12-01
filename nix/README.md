@@ -6,7 +6,7 @@ One Swift, nixpkgs', pinned by `flake.lock`, for every build and every system.
 nix build                          # x86_64-linux: static amd64; elsewhere: dynamic
 nix build .#munin-static-arm64
 nix build .#munin-dynamic
-nix flake check                    # static x2, smoke x2, unit tests, lint
+nix flake check                    # x86_64-linux: static x2, smoke x2, unit, lint; else unit
 nix develop                        # swift, swiftpm, swift-format, swiftlint, C libs
 ```
 
@@ -87,7 +87,9 @@ the bytes arrived intact. Convert with `nix hash convert --to sri`.
 ## Bumping the SwiftPM dependencies
 
 Change `Package.resolved`, build, and take nix's fixed-output mismatch into
-the `fetchSwiftPMDeps` hash in `flake.nix`.
+the `fetchSwiftPMDeps` hash in `flake.nix`. The fetch's name carries a digest
+of `Package.resolved`, so a stale hash always fails rather than reusing old
+sources.
 
 ## What drifts
 
