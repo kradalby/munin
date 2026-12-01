@@ -157,7 +157,11 @@
         trap 'rm -rf "$stage"' EXIT
         cp -r --no-preserve=mode ${self.packages.${buildSystem}.example-content} "$stage/content"
         if [ -e example/content ]; then
-          mv -T --exchange --no-copy "$stage/content" example/content
+          mv -T --exchange --no-copy "$stage/content" example/content || {
+            echo "atomic exchange failed (NFS cannot do it); example/content is unchanged." >&2
+            echo "regenerate from a checkout on a local filesystem." >&2
+            exit 1
+          }
         else
           mv -T --no-copy "$stage/content" example/content
         fi

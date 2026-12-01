@@ -104,7 +104,7 @@
       # and require xunit records of completed tests (skipped ones have no
       # time attribute).
       preCheck = ''
-        swiftpmFlagsArray=(--xunit-output "$TMPDIR/results.xml")
+        swiftpmFlagsArray+=(--xunit-output "$TMPDIR/results.xml")
       '';
       postCheck = ''
         if ! grep -Eqs '<testcase [^>]* time="' "$TMPDIR"/results*.xml; then
