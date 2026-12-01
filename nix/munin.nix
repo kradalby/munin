@@ -85,8 +85,9 @@
         util-linux.dev
       ];
 
-    # swift-build, the default since 6.4, segfaults while planning on CI
-    # runners (passes locally); native is what this package always used.
+    # Not swift-build, the default since 6.4: it is unreliable here (planner
+    # crashes, Darwin resource-bundle codesigning) and the static build
+    # cannot use it at all. Makefile matches.
     swiftpmFlags = ["--build-system" "native"];
 
     passthru.tests.unit = munin.overrideAttrs {
@@ -98,19 +99,18 @@
       TZDIR = "${pkgs.tzdata}/share/zoneinfo";
       MUNIN_FOUNDATION_READS_TZDIR = "1";
 
-      # A test bundle that runs no tests still exits 0: on Darwin it once ran
-      # the CLI's main instead. Require xunit records of executed tests.
-      checkPhase = ''
-        runHook preCheck
-        flagsArray=(-j "$NIX_BUILD_CORES" -c release)
-        concatTo flagsArray swiftpmFlags swiftpmFlagsArray
-        TERM=dumb swift test --disable-sandbox "''${flagsArray[@]}" \
-          --xunit-output "$TMPDIR/results.xml"
-        if ! cat "$TMPDIR"/results*.xml | grep -q '<testcase'; then
-          echo "FAIL: swift test exited 0 but executed no tests" >&2
+      # A test bundle can exit 0 having run nothing -- on Darwin it runs an
+      # executable dependency's main instead. Keep swiftpmHook's checkPhase
+      # and require xunit records of completed tests (skipped ones have no
+      # time attribute).
+      preCheck = ''
+        swiftpmFlagsArray=(--xunit-output "$TMPDIR/results.xml")
+      '';
+      postCheck = ''
+        if ! grep -Eqs '<testcase [^>]* time="' "$TMPDIR"/results*.xml; then
+          echo "FAIL: swift test exited 0 but completed no tests" >&2
           exit 1
         fi
-        runHook postCheck
       '';
       installPhase = "touch $out";
     };

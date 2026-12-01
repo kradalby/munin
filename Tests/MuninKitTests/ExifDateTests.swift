@@ -3,24 +3,28 @@ import Testing
 
 @testable import MuninKit
 
-/// The directory this Foundation reads zones from. swift.org's reads only
-/// `/usr/share/zoneinfo`. nixpkgs' tries `TZDIR` first and falls back to
-/// `/etc/zoneinfo`; the nix builds say so with
-/// `MUNIN_FOUNDATION_READS_TZDIR`, which this cannot detect itself.
+/// Whether the zoneinfo directory this Foundation reads holds Asia/Tokyo.
+/// swift.org's reads only `/usr/share/zoneinfo`. nixpkgs' Linux Foundation
+/// takes `TZDIR` when it names a directory, then `/usr/share/zoneinfo`, then
+/// `/etc/zoneinfo`; the nix builds say so with `MUNIN_FOUNDATION_READS_TZDIR`,
+/// which this cannot detect itself.
 private let zoneinfoHasTokyo: Bool = {
-  let env = ProcessInfo.processInfo.environment
-  var dirs = ["/usr/share/zoneinfo"]
-  if env["MUNIN_FOUNDATION_READS_TZDIR"] == "1" {
-    if let tzdir = env["TZDIR"] {
-      dirs = [tzdir]
-    } else {
-      dirs.append("/etc/zoneinfo")
-    }
+  let fm = FileManager.default
+  func isDirectory(_ path: String) -> Bool {
+    var dir: ObjCBool = false
+    return fm.fileExists(atPath: path, isDirectory: &dir) && dir.boolValue
   }
-  guard let dir = dirs.first(where: { FileManager.default.fileExists(atPath: $0) }) else {
+  var candidates = ["/usr/share/zoneinfo"]
+  #if os(Linux)
+    let env = ProcessInfo.processInfo.environment
+    if env["MUNIN_FOUNDATION_READS_TZDIR"] == "1" {
+      candidates = [env["TZDIR"] ?? "", "/usr/share/zoneinfo", "/etc/zoneinfo"]
+    }
+  #endif
+  guard let dir = candidates.first(where: { !$0.isEmpty && isDirectory($0) }) else {
     return false
   }
-  return FileManager.default.fileExists(atPath: dir + "/Asia/Tokyo")
+  return fm.isReadableFile(atPath: dir + "/Asia/Tokyo")
 }()
 
 /// EXIF `Date and Time (Original)` is a bare wall-clock string with no UTC
