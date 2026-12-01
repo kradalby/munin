@@ -94,7 +94,24 @@
       src = testSrc;
       doCheck = true;
       # nixpkgs' Foundation reads it; the sandbox has no /usr/share/zoneinfo.
+      # The flag tells ExifDateTests this Foundation honours TZDIR.
       TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+      MUNIN_FOUNDATION_READS_TZDIR = "1";
+
+      # A test bundle that runs no tests still exits 0: on Darwin it once ran
+      # the CLI's main instead. Require xunit records of executed tests.
+      checkPhase = ''
+        runHook preCheck
+        flagsArray=(-j "$NIX_BUILD_CORES" -c release)
+        concatTo flagsArray swiftpmFlags swiftpmFlagsArray
+        TERM=dumb swift test --disable-sandbox "''${flagsArray[@]}" \
+          --xunit-output "$TMPDIR/results.xml"
+        if ! cat "$TMPDIR"/results*.xml | grep -q '<testcase'; then
+          echo "FAIL: swift test exited 0 but executed no tests" >&2
+          exit 1
+        fi
+        runHook postCheck
+      '';
       installPhase = "touch $out";
     };
 
