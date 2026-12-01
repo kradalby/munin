@@ -49,7 +49,7 @@ jobs:
       # The dev loop, not just the derivation: a devShell that cannot build
       # is a regression even when the package can.
       - name: swift build in nix develop
-        run: nix develop --command swift build --build-system native
+        run: nix develop --command make build
 
       - name: swiftlint
         if: matrix.system == 'x86_64-linux'

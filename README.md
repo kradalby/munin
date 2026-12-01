@@ -110,7 +110,7 @@ Two things differ from a distro-libvips build, both deliberate:
 
 ### Build from source
 
-With nix (Linux or macOS) — the flake pins Swift and every C library:
+With nix (x86_64/aarch64 Linux, Apple Silicon macOS) — the flake pins Swift and every C library:
 
 ```bash
 git clone https://github.com/kradalby/munin
@@ -140,7 +140,7 @@ committed `example/content`, so a change to Munin's output fails them until
 the baseline is refreshed:
 
 ```bash
-make regen-example   # -> nix run .#regen-example-content
+make regen-example   # -> nix run .#regen-example-content (x86_64-linux)
 ```
 
 `nix/README.md` covers what the closure contains, how to bump Swift, and what
@@ -155,7 +155,7 @@ make test            # run test suite
 make run             # build + run the binary
 make lint            # swiftlint
 make fmt             # swiftlint --fix + swift-format
-make check           # everything CI runs
+make check           # this host's flake checks (smoke + lint on x86_64-linux only)
 ```
 
 Binaries built in the devShell run there: it uses the same stdenv as the
@@ -174,7 +174,7 @@ tools are available in the nix devShell; `make fmt` runs both.
   (`Album+Read.swift`, `Album+Write.swift`, `Photo+EXIF` inlined in
   `Photo+Read.swift`, etc.).
 - `Sources/Munin` — `AsyncParsableCommand` CLI entrypoint.
-- `Tests/MuninKitTests` — XCTest-based; each test uses a unique temp
+- `Tests/MuninKitTests` — Swift Testing; each test uses a unique temp
   directory and shares a single VIPS initialisation via
   `VIPSBootstrap.startForTesting()`.
 
