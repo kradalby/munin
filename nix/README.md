@@ -1,6 +1,8 @@
 # nix/ — the builds
 
-One Swift, nixpkgs', pinned by `flake.lock`, for every build and every system.
+One Swift, nixpkgs', pinned by tack (`.tack/pins.toml`), for every build and every
+system. The only other download outside nixpkgs is swift.org's Static SDK, also
+a tack pin; SwiftPM's own dependencies come from `Package.resolved`.
 
 ```sh
 nix build                          # x86_64-linux: static amd64; elsewhere: dynamic
@@ -36,6 +38,12 @@ shadowing it would replace a monitoring host's daemon. The binary is still
 `munin`. The overlay is the static build, x86_64-linux only, and uses this
 flake's pinned nixpkgs: thumbnails are a function of the libvips linked, and
 `example/content` is the baseline for that version.
+
+So do not make munin's nixpkgs follow yours. It can (`nixpkgs` is a placeholder
+input, and tack consumers reach it with `follows`), but the static build then
+needs the Static SDK for your nixpkgs' Swift and fails evaluation until munin's
+pin matches. With tack, exclude it: `exclude_follow = ["nixpkgs"]` on the munin
+pin, since an `[all_follow]` on nixpkgs reaches it otherwise.
 
 No NixOS or nix-darwin module — munin is a batch CLI, so one would amount to
 `environment.systemPackages`.
@@ -76,9 +84,23 @@ compares the environment too.
 
 ## Bumping Swift
 
-Bump `flake.lock`. If `swift.version` moved, update the SDK hash in
-`sdk.nix`. swift.org publishes no `.sha256` sidecar; the reviewable source is
-their data file:
+```sh
+tack update nixpkgs
+```
+
+If that moved `swift.version`, the SDK pin must follow: its modules are built
+by one exact compiler. `sdk.nix` fails the evaluation until it does. Edit the
+version in the `swift-static-sdk` url in `.tack/pins.toml`, then:
+
+```sh
+tack update --accept swift-static-sdk
+```
+
+No tag template on that pin, on purpose: upstream Swift releases ahead of
+nixpkgs, and following the newest tag would break the build on most updates.
+
+tack hashes the tarball itself. To check it against swift.org (they publish no
+`.sha256` sidecar), compare the lock's `sha256` with their data file:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/swiftlang/swift-org-website/main/_data/builds/swift_releases.yml \
@@ -102,7 +124,7 @@ so a nixpkgs bump that reshapes vips' options breaks it with no warning.
 
 `checks.smoke-*` is the early signal: a bump that moves an encoder shows up as
 a byte diff against `example/content` **on the commit that bumped
-`flake.lock`**. When the new output is correct:
+`nixpkgs`**. When the new output is correct:
 
 ```sh
 nix run .#regen-example-content
