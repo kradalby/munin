@@ -78,9 +78,10 @@ let package = Package(
         "SwiftExif",
       ]
     ),
+    // No dependency on the Munin executable: native SwiftPM links its main
+    // into the Darwin test bundle, which then runs the CLI instead of tests.
     .testTarget(
-      name: "MuninTests",
-      dependencies: ["Munin"]
+      name: "MuninTests"
     ),
     .testTarget(
       name: "MuninKitTests",
