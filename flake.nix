@@ -7,16 +7,10 @@
   #
   # See nix/README.md.
 
-  # Pins live in .tack/pins.toml; `tack update` moves them. nixpkgs is a
-  # placeholder so a consuming flake can still override it:
-  #   inputs.munin.inputs.nixpkgs.follows = "nixpkgs";
-  inputs = {
-    empty = {
-      url = "file:///dev/null";
-      flake = false;
-    };
-    nixpkgs.follows = "empty";
-  };
+  # Pins live in .tack/pins.toml; `tack update` moves them. No placeholder
+  # inputs for plain-flake overrides: munin needs its own nixpkgs (the Static
+  # SDK must match its Swift), and garnix rejects `file:///dev/null`. tack
+  # consumers still reach the pins through `recomposable`.
 
   outputs = {self, ...} @ args: let
     inputs = (import ./.tack) {
