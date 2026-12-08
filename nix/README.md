@@ -39,11 +39,12 @@ shadowing it would replace a monitoring host's daemon. The binary is still
 flake's pinned nixpkgs: thumbnails are a function of the libvips linked, and
 `example/content` is the baseline for that version.
 
-So do not make munin's nixpkgs follow yours. It can (`nixpkgs` is a placeholder
-input, and tack consumers reach it with `follows`), but the static build then
-needs the Static SDK for your nixpkgs' Swift and fails evaluation until munin's
-pin matches. With tack, exclude it: `exclude_follow = ["nixpkgs"]` on the munin
-pin, since an `[all_follow]` on nixpkgs reaches it otherwise.
+So do not make munin's nixpkgs follow yours. A plain flake cannot (munin
+declares no flake inputs); a tack consumer can, through `recomposable`, but the
+static build then needs the Static SDK for your nixpkgs' Swift and fails
+evaluation until munin's pin matches. Exclude it: `exclude_follow =
+["nixpkgs"]` on the munin pin, since an `[all_follow]` on nixpkgs reaches it
+otherwise.
 
 No NixOS or nix-darwin module — munin is a batch CLI, so one would amount to
 `environment.systemPackages`.
