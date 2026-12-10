@@ -107,7 +107,7 @@ curl -fsSL https://raw.githubusercontent.com/swiftlang/swift-org-website/main/_d
 ```
 
 `sha256sum` on a tarball you just downloaded is not a check — it only proves
-the bytes arrived intact. Convert with `nix hash convert --to sri`.
+the bytes arrived intact. Convert with `nix hash convert --hash-algo sha256 --to sri <hex>`.
 
 ## Bumping the SwiftPM dependencies
 

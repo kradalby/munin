@@ -86,7 +86,7 @@ chmod +x munin
 exists.
 
 To try an unreleased change, take the binary from its CI run instead: every
-push and pull request attaches `munin-linux-amd64` and `munin-linux-arm64` to
+pull request and push to main attaches `munin-linux-amd64` and `munin-linux-arm64` to
 the **Static Linux** workflow run, downloadable from the run page. They are
 built exactly the same way as a release.
 

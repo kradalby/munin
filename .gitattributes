@@ -5,3 +5,7 @@
 # The parity baseline: whatever `munin` writes for example/album. Regenerated
 # with `nix run .#regen-example-content`, never edited by hand.
 example/content/** linguist-generated=true
+
+# Written by `tack`.
+.tack/default.nix linguist-generated=true
+.tack/pins.lock.json linguist-generated=true
