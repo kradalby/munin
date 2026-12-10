@@ -7,21 +7,22 @@
   #
   # See nix/README.md.
 
-  # Pins live in .tack/pins.toml; `tack update` moves them. No placeholder
-  # inputs for plain-flake overrides: munin needs its own nixpkgs (the Static
-  # SDK must match its Swift), and garnix rejects `file:///dev/null`. tack
-  # consumers still reach the pins through `recomposable`.
+  # Pins live in .tack/pins.toml; `tack update` moves them. Consumers cannot
+  # replace nixpkgs or the Static SDK: the SDK must match nixpkgs' Swift, and
+  # example/content is the baseline for this nixpkgs' libvips. Hence no
+  # placeholder inputs, and both are dropped from tack overrides, so an
+  # `[all_follow]` on nixpkgs upstream leaves munin alone.
 
   outputs = {self, ...} @ args: let
     inputs = (import ./.tack) {
-      overrides = args.tackOverrides or {};
+      overrides = removeAttrs (args.tackOverrides or {}) ["nixpkgs" "swift-static-sdk"];
       flakeInputs = args;
     };
     inherit (inputs) nixpkgs;
     inherit (nixpkgs) lib;
 
-    # Not flake-utils' defaultSystems: those include x86_64-darwin, which
-    # current nixpkgs throws on at `import`, so `--all-systems` exited 1.
+    # Not flake-utils' defaultSystems: nixpkgs throws on x86_64-darwin at
+    # `import`.
     systems = [
       "x86_64-linux"
       "aarch64-linux"
