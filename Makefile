@@ -14,8 +14,9 @@ SWIFT_BUILD_SYSTEM := --build-system native
 install: build-release
 	cp ./.build/release/munin ~/bin/.
 
-publish: build-release
-	scp ./.build/release/munin root@storage.terra.fap.no:/storage/nfs/k8s/builds/munin/.
+# The static build: a devShell binary needs the Nix store to start.
+publish:
+	scp "$$(nix build --no-link --print-out-paths .#munin-static-amd64)/bin/munin" root@storage.terra.fap.no:/storage/nfs/k8s/builds/munin/.
 
 build:
 	swift build $(SWIFT_BUILD_SYSTEM) -c debug
@@ -23,8 +24,9 @@ build:
 build-release:
 	swift build $(SWIFT_BUILD_SYSTEM) --configuration release
 
+# Swift Testing only; SwiftPM may enable XCTest on macOS without Xcode's runner.
 test:
-	swift test $(SWIFT_BUILD_SYSTEM)
+	swift test $(SWIFT_BUILD_SYSTEM) $(if $(filter Darwin,$(shell uname -s)),--disable-xctest)
 
 # One file per arch that needs no dynamic loader and no shared libraries.
 static:

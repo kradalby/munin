@@ -13,7 +13,7 @@ the magic bytes of the 100px thumbnail of each. Munin names each scaled output a
 extension, so this exercises the save side too (`pngsave`, `tiffsave`,
 `webpsave`).
 
-JPEG is not here on purpose: the `example/` run right above it is 104 JPEGs.
+JPEG is not here on purpose: the `example/` gallery is all JPEGs.
 
 The basenames deliberately differ (`png_sample`, `tiff_sample`, `webp_sample`).
 Two sources in one album that share a basename and differ only in extension both
