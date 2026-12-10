@@ -48,7 +48,10 @@
     src = only ./. swiftPaths;
     testSrc = only ./. (swiftPaths ++ [./example]);
     lintSrc = only ./. [./Sources ./.swiftlint.yml]; # .swiftlint.yml includes Sources only
-    exampleSrc = only ./example [./example/album ./example/munin.json ./example/people.json];
+    exampleSrc = lib.fileset.toSource {
+      root = ./example;
+      fileset = lib.fileset.difference ./example ./example/content;
+    };
 
     # A fixed-output fetch; nixpkgs' swiftpm unpack hook lays it out as an
     # already-resolved workspace. The name carries Package.resolved's digest:

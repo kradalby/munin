@@ -177,5 +177,6 @@ in
       description = "Static Linux munin (${triple})";
       platforms = ["x86_64-linux"];
       mainProgram = "munin";
+      license = pkgs.lib.licenses.eupl12;
     };
   }

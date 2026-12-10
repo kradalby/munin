@@ -101,21 +101,24 @@
 
       # A test bundle can exit 0 having run nothing -- on Darwin it runs an
       # executable dependency's main instead. Keep swiftpmHook's checkPhase
-      # and require xunit records of completed tests (skipped ones have no
-      # time attribute).
+      # and require a completed ExifDateTests record (skipped ones have no
+      # time attribute): it proves MuninKitTests ran and the TZDIR guard held.
       preCheck = ''
         swiftpmFlagsArray+=(--xunit-output "$TMPDIR/results.xml")
       '';
       postCheck = ''
-        if ! grep -Eqs '<testcase [^>]* time="' "$TMPDIR"/results*.xml; then
-          echo "FAIL: swift test exited 0 but completed no tests" >&2
+        if ! grep -Eqs '<testcase classname="MuninKitTests\.ExifDateTests" [^>]*time="' "$TMPDIR"/results*.xml; then
+          echo "FAIL: swift test exited 0 but ExifDateTests did not run" >&2
           exit 1
         fi
       '';
       installPhase = "touch $out";
     };
 
-    meta.mainProgram = "munin";
+    meta = {
+      mainProgram = "munin";
+      license = lib.licenses.eupl12;
+    };
   };
 in
   munin
