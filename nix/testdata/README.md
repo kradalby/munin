@@ -8,12 +8,12 @@ by **independent** libraries (ImageMagick's libpng/libtiff, Google's `cwebp`), s
 that decoding them proves libvips' `pngload`/`tiffload`/`webpload` work rather
 than proving our own encoder round-trips.
 
-`scripts/smoke-static.sh` builds this gallery with the static binary and checks
-the magic bytes of every output. Munin names each scaled output after its source
+`checks.smoke-*` in `flake.nix` build this gallery with the static binary and check
+the magic bytes of the 100px thumbnail of each. Munin names each scaled output after its source
 extension, so this exercises the save side too (`pngsave`, `tiffsave`,
 `webpsave`).
 
-JPEG is not here on purpose: the `example/` run right above it is 104 JPEGs.
+JPEG is not here on purpose: the `example/` gallery is all JPEGs.
 
 The basenames deliberately differ (`png_sample`, `tiff_sample`, `webp_sample`).
 Two sources in one album that share a basename and differ only in extension both

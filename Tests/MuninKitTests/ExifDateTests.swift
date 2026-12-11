@@ -3,6 +3,31 @@ import Testing
 
 @testable import MuninKit
 
+/// Whether the zoneinfo directory this Foundation reads holds Asia/Tokyo.
+/// swift.org's reads only `/usr/share/zoneinfo`. nixpkgs' Linux Foundation
+/// takes `TZDIR` when it names a directory, then `/usr/share/zoneinfo`, then
+/// `/etc/zoneinfo`; the nix builds say so with `MUNIN_FOUNDATION_READS_TZDIR`,
+/// which this cannot detect itself.
+private let zoneinfoHasTokyo: Bool = {
+  let fm = FileManager.default
+  func isDirectory(_ path: String) -> Bool {
+    var dir: ObjCBool = false
+    return fm.fileExists(atPath: path, isDirectory: &dir) && dir.boolValue
+  }
+  var candidates = ["/usr/share/zoneinfo"]
+  #if os(Linux)
+    let env = ProcessInfo.processInfo.environment
+    if env["MUNIN_FOUNDATION_READS_TZDIR"] == "1" {
+      candidates = [env["TZDIR"] ?? "", "/usr/share/zoneinfo", "/etc/zoneinfo"]
+    }
+  #endif
+  guard let dir = candidates.first(where: { !$0.isEmpty && isDirectory($0) }) else {
+    return false
+  }
+  let tokyo = dir + "/Asia/Tokyo"
+  return fm.isReadableFile(atPath: tokyo) && !isDirectory(tokyo)
+}()
+
 /// EXIF `Date and Time (Original)` is a bare wall-clock string with no UTC
 /// offset, so an unpinned formatter resolves it against the process timezone
 /// — making every `dateTime` Munin writes, and therefore the incremental
@@ -23,16 +48,14 @@ import Testing
 /// `Locale(identifier: "th_TH")` is buddhist and reads the same string as
 /// 1474-12-28.
 ///
-/// The suite is skipped without `/usr/share/zoneinfo`, and that has to be
-/// decided here: `TimeZone(identifier:)` is answered by ICU from embedded
-/// data, so the `#require` below passes on a host with no tzdata and the next
-/// line takes SIGILL. `TZDIR` does not help — the path is hardcoded in
-/// libFoundationEssentials.so. Any distroless container hits this.
+/// The suite is skipped unless the zoneinfo directory Foundation will read
+/// holds Asia/Tokyo, and that has to be decided here: `TimeZone(identifier:)`
+/// is answered by ICU from embedded data, so the `#require` below passes on a
+/// host with no tzdata and the next line takes SIGILL. Any distroless
+/// container hits this.
 @Suite(
   .serialized,
-  .enabled(
-    if: FileManager.default.fileExists(atPath: "/usr/share/zoneinfo"),
-    "no timezone database on this host"))
+  .enabled(if: zoneinfoHasTokyo, "no timezone database on this host"))
 struct ExifDateTests {
 
   /// 2017-12-19T13:21:34Z — the capture time of
