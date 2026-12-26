@@ -15,3 +15,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
+    with:
+      # Not aarch64-linux: no cache has Swift for it, and compiling that takes
+      # hours. x86 builds and tests the static arm64 binary.
+      systems: x86_64-linux aarch64-darwin
