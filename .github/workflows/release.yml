@@ -1,0 +1,75 @@
+name: Release
+
+# Publishes the static Linux binaries of a `v*` tag. ci.yml builds and checks
+# them on every change.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A release must never be interrupted part way through uploading its assets.
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-26.04
+    # A ceiling for hung jobs. A run without a cache builds the musl C closure.
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: NixOS/nix-installer-action@v1.0.0
+
+      # upstream-cache-filter keeps cache.nixos.org paths out of the per-repo
+      # cache budget, which ci.yml also draws on.
+      - uses: Mic92/hestia@v3.1.0
+        with:
+          upstream-cache-filter: "true"
+
+      - name: Build
+        run: |
+          for arch in amd64 arm64; do
+            out=$(nix build -L --no-link --print-out-paths ".#munin-static-$arch")
+            install -Dm755 "$out/bin/munin" "dist/munin-linux-$arch"
+          done
+          cd dist
+          sha256sum munin-linux-amd64 munin-linux-arm64 | tee SHA256SUMS
+
+      # Bare binaries rather than tarballs: one static executable is
+      # friendliest as `curl -L -o munin .../munin-linux-amd64 && chmod +x`.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          assets=(munin-linux-amd64 munin-linux-arm64 SHA256SUMS)
+
+          # Idempotent by construction, so re-running a failed release job is
+          # safe: a release that already exists gets its assets replaced
+          # rather than a hard failure on "already exists". `gh release
+          # create` uploads assets after creating the release, so a create
+          # that died half way leaves a release at the right commit and this
+          # replays only the upload.
+          publish() {
+            local tag="$1"; shift
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "${assets[@]}" --clobber
+            else
+              gh release create "$tag" "$@" "${assets[@]}"
+            fi
+          }
+
+          publish "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
