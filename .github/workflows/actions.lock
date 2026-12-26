@@ -4,14 +4,8 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml': []
-    '.github/workflows/dev-shell.yml':
+    '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'mic92/hestia@v3.1.0'
-        - 'nixos/nix-installer-action@v1.0.0'
-    '.github/workflows/static-release.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/download-artifact@v8.0.1'
-        - 'actions/upload-artifact@v7.0.1'
         - 'mic92/hestia@v3.1.0'
         - 'nixos/nix-installer-action@v1.0.0'
 dependencies:
@@ -20,16 +14,6 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/download-artifact@v8.0.1':
-        ref: 'v8.0.1'
-        commit: 'sha1-3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
-        owner_id: 44036562
-        repo_id: 192626254
-    'actions/upload-artifact@v7.0.1':
-        ref: 'v7.0.1'
-        commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        owner_id: 44036562
-        repo_id: 192625955
     'mic92/hestia@v3.1.0':
         ref: 'v3.1.0'
         commit: 'sha1-dfed9ced335d28978ba74e513939a10db1f71025'
