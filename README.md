@@ -85,10 +85,9 @@ chmod +x munin
 `SHA256SUMS` is published alongside. That URL 404s until the first `v*` tag
 exists.
 
-To try an unreleased change, take the binary from its CI run instead: every
-pull request and push to main attaches `munin-linux-amd64` and `munin-linux-arm64` to
-the **Static Linux** workflow run, downloadable from the run page. They are
-built exactly the same way as a release.
+To try an unreleased change, build it on x86_64 Linux: `nix build
+github:kradalby/munin/<branch>#munin-static-amd64`, or `-arm64`. A release is
+built the same way.
 
 The binaries are large. Most of that is ICU data compiled into Foundation,
 which cannot be dropped without dropping `FoundationInternationalization`.
